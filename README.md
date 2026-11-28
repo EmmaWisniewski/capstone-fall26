@@ -7,7 +7,7 @@ A line-item dataset of every Massachusetts state appropriation in laws approved
 - [`docs/OVERVIEW.md`](docs/OVERVIEW.md): what the project is, how the program works, and what's left before 11 Dec
 - [`docs/WORKFLOW.md`](docs/WORKFLOW.md): working with Claude Code and git (branches, commits, pull requests)
 - [`docs/DESIGN.md`](docs/DESIGN.md): the full design and source of truth
-- [`docs/RUNBOOK.md`](docs/RUNBOOK.md): re-running the program each year (for the State Auditor's office analyst; being rewritten)
+- [`docs/RUNBOOK.md`](docs/RUNBOOK.md): re-running the program each year (for the State Auditor's office analyst), including setup on Windows and Mac
 
 ## Quickstart
 
@@ -21,6 +21,8 @@ python -m ma_approps validate
 
 If `pytest` passes but `python -m ma_approps` says `No module named ma_approps`, macOS has marked
 `.venv` hidden and Python 3.13+ skips hidden `.pth` files. Fix it with `chflags -R nohidden .venv`.
+
+On Windows, use `py -3 -m venv .venv` and `.venv\Scripts\activate` in Command Prompt instead of the first two lines (the runbook's step 0 has the full setup).
 
 Run stages with `python -m ma_approps run --stage {laws…validate|all} [--law 2023-28] [--offline]`.
 
