@@ -105,11 +105,16 @@ later failures come from the new year.
   `chflags -R nohidden .venv` and try again.
 
 **Rough time:** step 2 takes the longest for people, because every candidate law needs a
-decision. The program's own run takes minutes.
+decision. (A *candidate* is a law the program picked as possibly containing appropriations, based
+on signs in its text; you decide whether it counts. The program's own messages use the same word.)
+The program's own run takes minutes.
 
 ---
 
 ## 1. Tell the program about the new year
+
+The `config/` folder holds the program's settings and lists (funds, line items, the law list). It
+comes from the original capstone group and was carried forward, so some of its lists are inherited.
 
 **What to do:** open `config/settings.toml` in a plain-text editor. Under `[scope]`:
 - add the new Acts volume to `discover_years`, plus the year after it (laws approved next year
