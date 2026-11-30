@@ -29,6 +29,13 @@ other command:
 (Use the folder where you put the project in step 0.) The line you type on then starts with
 `(.venv)`. If it doesn't, the commands below won't find the program.
 
+**If `cd` answers "The system cannot find the path specified"**, the project isn't in the folder the
+table assumes (on many Windows computers Documents lives inside OneDrive, so the project is in
+`C:\Users\<your name>\OneDrive\Documents\…`). Open the project folder in File Explorer, click the
+address bar, copy the path, and type `cd ` (with a space) followed by that path, for example
+`cd C:\Users\<your name>\OneDrive\Documents\GitHub\capstone-fall26`. Then switch on the setup as
+above.
+
 **The commands for the whole year:**
 
 | Command | What it does |
