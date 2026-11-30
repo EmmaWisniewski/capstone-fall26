@@ -29,6 +29,13 @@ other command:
 (Use the folder where you put the project in step 0.) The line you type on then starts with
 `(.venv)`. If it doesn't, the commands below won't find the program.
 
+**If `cd` answers "The system cannot find the path specified"**, the project isn't in the folder the
+table assumes (on many Windows computers Documents lives inside OneDrive, so the project is in
+`C:\Users\<your name>\OneDrive\Documents\…`). Open the project folder in File Explorer, click the
+address bar, copy the path, and type `cd ` (with a space) followed by that path, for example
+`cd C:\Users\<your name>\OneDrive\Documents\GitHub\capstone-fall26`. Then switch on the setup as
+above.
+
 **The commands for the whole year:**
 
 | Command | What it does |
@@ -240,9 +247,10 @@ python -m ma_approps run --stage read_amendments
 
 ## 4. Download the Comptroller's budget data (`cthru` stage)
 
-The Comptroller's CTHRU site publishes the enacted amount of every budget line item, which already
-reflects vetoes and overrides. The program takes each annual budget's amounts from it, and checks
-every supplemental change against it.
+The Comptroller's CTHRU site publishes one total for each budget line item in each year, including
+vetoes and overrides. The program takes each annual budget's amounts from it. CTHRU doesn't show
+which law added extra money, so the program checks that the laws' supplemental changes to each item
+add up to CTHRU's total.
 
 **What to do:** type `python -m ma_approps run --stage cthru`. It downloads every fiscal year the
 law list needs, saves the download in a folder named for today's date
