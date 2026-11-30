@@ -300,9 +300,10 @@ of that review process.
 
 **Sources:**
 - **Session laws**, from the Legislature's website: the text of each law, read by the program.
-- **CTHRU**, the Comptroller's statewide budget data: the enacted amount of every budget item, which
-  already reflects vetoes and overrides. The download used is saved with its date
-  (`data/raw/cthru/`).
+- **CTHRU**, the Comptroller's statewide budget data: the total amount for each budget item in each
+  year, including vetoes and overrides. It doesn't show which law added extra money, so we read each
+  law for its own amounts and check that they add up to CTHRU's total. The download used is saved
+  with its date (`data/raw/cthru/`).
 
 **Methodology:** The student group built a program that downloads each law from the Legislature's
 website and the Comptroller's budget data, reads them, and builds the rows by fixed rules. The student group, with frequent consultation from OSA, decided the policy
@@ -312,9 +313,11 @@ rows the program can't build are kept by hand, with a quote from the law
 (`config/manual_rows.csv`).
 
 **Validation and checks:**
-- **Against the Comptroller:** every budget item, supplemental change, and fee-funded item that
-  CTHRU covers is compared with CTHRU's figure, with no tolerance. Each law's result is in its
-  "Source or calculation for total" note.
+- **Against the Comptroller:** each budget item and fee-funded item that CTHRU covers is compared
+  with CTHRU's figure, with no tolerance. For supplemental changes, CTHRU gives only one total per
+  item per year, so we compare that total with the sum of all the laws' changes to the item. We
+  can't check each law's change separately. Each law's result is in its "Source or calculation for
+  total" note.
 - **Bond items against their borrowing limits:** the result is in the capital file's "Limit
   difference note".
 - **A random review of rows against law text,** with findings applied to the dataset and, where
