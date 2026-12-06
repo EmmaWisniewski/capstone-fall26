@@ -170,13 +170,14 @@ law text marked none of them vetoed except four FY2026 items. They were:
   `cthru_mismatch`. Trust transfers never count toward totals, so no total changes.
 - **1231-1000 in FY2025 (Sewer Rate Relief Fund, $1,500,000): overridden, not vetoed.** H.4800's
   history shows it passed over veto on 30 Jul 2024; CTHRU has no FY2025 row for it. Fixed by two rows
-  in `review/corrections.csv` (amount and veto status).
+  in `review/corrections.csv` (amount and veto status). *Reversed 2026-11-29: only the House voted; see "FY2025 vetoes
+  confirmed" below.*
 - **10 FY2025 items stay vetoed at $0, to confirm.** The FY2025 text marks no vetoes, and H.4800's
   history shows only three overrides (1231-1000, 2511-0100, 2511-0111), so these weren't overridden:
   1599-0107, 1599-3856, 1599-7114, 4000-0051, 4512-2020, 7002-0020, 7010-1194, 7061-9406, 7061-9412,
   7061-9650. Confirm each against Attachment A of the Governor's FY2025 veto message (not on
   malegislature.gov's H.4935 page, which covers only Attachments B and C). 7061-9406 was also vetoed
-  in FY2026.
+  in FY2026. *Confirmed 2026-11-29; see "FY2025 vetoes confirmed" below.*
 - **4 FY2026 items are real vetoes:** 3000-1049, 5095-0017, 7008-1300 and 7061-9406, each marked
   disapproved in 2025-9's text.
 
@@ -234,6 +235,32 @@ figure stays (CTHRU first) and the row is flagged `cthru_mismatch`. Unexplained,
   FY2021 data doesn't show; FY2021's budget is outside the window. Not yet looked at.
 - **FY2026: 48 items ($1,710,130,666) CTHRU has and we don't.** Supplementals approved in 2026, after
   the window (`approved_to` 2025-12-31). A known limitation, not an error.
+
+## FY2025 vetoes confirmed, and 1231-1000's override that didn't take effect (follows Q29)
+
+*Emily R., 2026-11-29; main 0ee280b, CTHRU snapshot 2026-11-29.* Sources: the Governor's FY2025
+budget site (budget.digital.mass.gov/summary/fy25/enacted, each item's "Budget Tracking": conference,
+Governor's veto, Legislature's override, GAA), and H.4800's bill history on malegislature.gov.
+mass.gov offers Attachment A of the veto message only as a file download; the budget site shows the
+same veto actions item by item.
+
+- **The 10 FY2025 items still read as vetoed to $0 were vetoed, in full, and not overridden.** For
+  each, the budget site shows "Vetoed by the Governor", a veto equal to the conference amount, no
+  override and an FY2025 GAA of $0; each conference amount equals the figure the program reads from
+  2024-140's text: 1599-0107 Mass Bio Reserve $2,500,000; 1599-3856 Massachusetts IT Center
+  $500,000; 1599-7114 UMass Center at Springfield $300,000; 4000-0051 Family Resource Centers
+  $500,000; 4512-2020 DPH Public Safety Reform Matching Grants $1,000,000; 7002-0020 Workforce
+  Development Grant $2,500,000; 7010-1194 Financial Literacy Education $250,000; 7061-9406 Statewide
+  College and Career Readiness $875,000; 7061-9412 Extended Learning Time Grants $2,400,000;
+  7061-9650 Student Wellness School Supports $2,000,000. No change: the rows are right.
+- **1231-1000 (Sewer Rate Relief, $1,500,000) stays vetoed in FY2025: the override didn't take
+  effect.** H.4800's history records the House passing it over veto on 30 Jul 2024 (roll call 151),
+  but no Senate vote, and an override needs both branches. Three sources agree it wasn't restored:
+  the budget site shows its FY2025 GAA as $0 with no override; CTHRU has no FY2025 row for it; and the
+  two other items the House passed over veto that day (2511-0100, 2511-0111) are at the Governor's
+  reduced amounts in CTHRU ($11,901,244 of $12,701,244; $10,000,000 of $15,000,000), as our rows
+  show. The two corrections that made it `overridden` at $1,500,000 are removed, so the row is the
+  program's own reading again: `vetoed`, $0.
 
 ## The 8 borrowing limits whose items don't add up to them (Q11)
 
