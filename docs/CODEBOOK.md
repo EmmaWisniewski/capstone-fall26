@@ -264,6 +264,10 @@ of that review process.
   is right (derived from Comptroller data).
 - **Federal grant items and bond items rely on the law's own veto notes.** The Comptroller's data
   doesn't cover them, so a veto the law text doesn't mark cannot be checked.
+- **The FY2025 budget's text doesn't mark its vetoes.** FY2025 vetoes are therefore read from the
+  Comptroller's data: an item the Comptroller shows at $0 or below the printed amount is read as
+  vetoed or reduced. The items read as vetoed were each confirmed by hand against the Governor's
+  FY2025 budget site and the bill's history (Decision Log, 29 Nov 2026).
 
 **Differences from the Comptroller (CTHRU) for identified reasons:**
 - Where a law and the Comptroller differ, the dataset keeps the law's figure (for anything but a
