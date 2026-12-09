@@ -248,11 +248,13 @@ def law_notes(ctx: Context) -> dict[str, str]:
     """Each in-scope law's total note (§8 column 19), from ``validate.law_status`` on this run's
     files. ``export`` runs before ``validate``, so it works the notes out itself rather than reading
     a ``reports/law_status.csv`` from an earlier run; both use the same code, so they agree."""
+    law_list = _read(ctx.config_dir / "law_list.csv")
     status = validate.law_status(
         _read(ctx.interim_dir / "funding_actions.csv"),
         _read(ctx.interim_dir / "cthru_line_items.csv"),
         _read(ctx.interim_dir / "bond_authorizations_raw.csv"),
-        _read(ctx.config_dir / "law_list.csv"),
+        law_list,
+        validate.prior_fee_ceilings(_read(ctx.interim_dir / "items_raw.csv"), law_list),
     )
     return {r["law_key"]: r["note"] for r in status}
 
@@ -457,6 +459,7 @@ def review_queue(
     amendments: list[Mapping[str, Any]],
     problems: list[Mapping[str, str]],
     drift: list[Mapping[str, str]] = (),
+    prior_ceilings: dict[tuple[str, str], int] | None = None,
 ) -> list[dict[str, Any]]:
     """Every row of the main and capital files (``exported``, corrections applied) that needs a
     person, one line per row and reason, most urgent first (§7.12). Built from the checks the
@@ -499,7 +502,7 @@ def review_queue(
         if r["Policy area"] in ("", PLACEHOLDERS["policy_area"]) and rid in by_id:
             add("policy_area", "no policy area yet", by_id[rid])
 
-    _, mismatches = validate.check_cthru(list(actions), cthru_rows, law_list)
+    _, mismatches = validate.check_cthru(list(actions), cthru_rows, law_list, None, prior_ceilings)
     for m in mismatches:
         if m["status"] in validate.EXPLAINED_STATUSES:
             continue
@@ -597,6 +600,9 @@ def write_review_queue(ctx: Context, main_path: Path, capital_path: Path) -> Pat
         validate.catalog_drift(
             _read(ctx.config_dir / "line_item_catalog.csv"),
             _read(ctx.interim_dir / "cthru_line_items.csv"),
+        ),
+        validate.prior_fee_ceilings(
+            _read(ctx.interim_dir / "items_raw.csv"), _read(ctx.config_dir / "law_list.csv")
         ),
     )
     explanations_path = ctx.review_dir / "queue_explanations.csv"

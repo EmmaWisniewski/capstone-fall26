@@ -298,6 +298,7 @@ def check_cthru(
     cthru_rows: list[dict[str, str]],
     law_list: list[dict[str, str]],
     matches: list[dict[str, str]] | None = None,
+    prior_ceilings: dict[tuple[str, str], int] | None = None,
 ) -> tuple[int, list[dict[str, str | int]]]:
     """§13 check 4 (workstream E). The fiscal years of an in-scope GAA are compared in full. A
     year whose budget law is outside the window (FY2021) isn't, so it doesn't show as missing
@@ -313,6 +314,12 @@ def check_cthru(
       chargebacks only as ceilings, so those rows go here, not to ``gaa``. A same-year increase
       to such an item (a supplement, or an amendment of the GAA's figure) is added to its
       ceiling, because CTHRU folds it in (8100-0102 FY2024: $45M printed + $7M = $52M).
+    - In a year whose budget is outside the window, an increase to a fee-revenue item is added to
+      the ceiling that year's budget printed (``prior_ceilings``, from ``prior_fee_ceilings``) and
+      compared with CTHRU's ceiling, as the same-year increases above are. Without it, CTHRU's
+      supplemental column (which doesn't carry it) made every such increase a difference:
+      FY2021's 3000-7040, 4590-0913 and 8100-0012 (2021-29 §2) match to the dollar this way
+      (Q28, decided 2026-12-08).
     §2D federal grant rows are left out: CTHRU doesn't carry them (§10). Known non-law differences
     (9C cuts) aren't annotated yet. Returns (matches, mismatch rows)."""
     orig = [
@@ -385,8 +392,28 @@ def check_cthru(
     def in_ceiling_group(r: dict[str, str]) -> bool:
         return (r["fiscal_year"], r["line_item"]) in ceiling_keys
 
-    supplemental = [r for r in deltas if not in_ceiling_group(r)]
+    prior = prior_ceilings or {}
+
+    def on_prior_ceiling(r: dict[str, str]) -> bool:
+        key = (r["fiscal_year"], r["line_item"])
+        return r["fiscal_year"] in cthru_years - years and key in prior
+
+    prior_rows = [r for r in deltas if on_prior_ceiling(r)]
+    supplemental = [r for r in deltas if not in_ceiling_group(r) and not on_prior_ceiling(r)]
     partial = {r["fiscal_year"] for r in supplemental} & (cthru_years - years)
+    ours_prior: dict[tuple[str, str], list[dict[str, str]]] = {}
+    for r in prior_rows:
+        key = (r["fiscal_year"], r["line_item"])
+        if key not in ours_prior:  # the budget's printed ceiling, once per item
+            ours_prior[key] = [{"amount": str(prior[key]), "law_key": "", "flags": ""}]
+        ours_prior[key].append(r)
+    theirs_prior = {}
+    for r in cthru_rows:
+        key = (r["fiscal_year"], r["line_item"])
+        if key in ours_prior:
+            theirs_prior[key] = _int(r["retained_revenue_ceiling"]) or _int(
+                r.get("retained_revenue_estimate")
+            )
     ours_partial = group(supplemental, partial)
     theirs_partial = {
         (r["fiscal_year"], r["line_item"]): _int(r["supplemental"])
@@ -417,8 +444,26 @@ def check_cthru(
             amount,
             matches=matches,
         ),
+        _compare("retained_revenue", ours_prior, theirs_prior, amount, matches=matches),
     ]
     return sum(m for m, _ in parts), [row for _, rows in parts for row in rows]
+
+
+def prior_fee_ceilings(
+    items: list[dict[str, str]], law_list: list[dict[str, str]]
+) -> dict[tuple[str, str], int]:
+    """(fiscal year, line item) -> the fee-revenue ceiling printed by a budget (GAA) outside the
+    window, for ``check_cthru``: the FY2021 budget (2020-227) for the window 2021–2025."""
+    budgets = {
+        r["law_key"]: r["primary_fy"]
+        for r in law_list
+        if r["law_type"] == "gaa" and r["role"] != "in_scope" and r.get("primary_fy")
+    }
+    return {
+        (budgets[r["law_key"]], r["line_item"]): int(r["retained_revenue_ceiling"])
+        for r in items
+        if r["law_key"] in budgets and r["line_item"] and r["retained_revenue_ceiling"]
+    }
 
 
 # -- §13 check 7: bond totals against borrowing limits -------------------------------------------
@@ -548,6 +593,7 @@ def law_status(
     cthru_rows: list[dict[str, str]],
     limits: list[dict[str, str]],
     law_list: list[dict[str, str]],
+    prior_ceilings: dict[tuple[str, str], int] | None = None,
 ) -> list[dict[str, str]]:
     """§13 check 8 (decided by Emma, 2026-11-12): one row per in-scope law with funding actions:
     ``checked``, ``partially_checked`` or ``not_checked``, and a note that the export repeats on
@@ -571,7 +617,7 @@ def law_status(
     matches: list[dict[str, str]] = []
     mismatches: list[dict[str, str | int]] = []
     if cthru_rows:
-        _, mismatches = check_cthru(actions, cthru_rows, law_list, matches)
+        _, mismatches = check_cthru(actions, cthru_rows, law_list, matches, prior_ceilings)
     _, bond_gaps = check_bond_totals(actions, limits, law_list) if limits else (0, [])
 
     compared: dict[str, dict[str, list]] = {}
@@ -838,10 +884,13 @@ def run(ctx: Context) -> int:
             " (each goes to a person: Q21, Q27)"
         )
     actions = _read_rows(ctx.interim_dir / "funding_actions.csv")
+    prior = prior_fee_ceilings(
+        _read_rows(ctx.interim_dir / "items_raw.csv"), _read_rows(ctx.config_dir / "law_list.csv")
+    )
     cthru_rows = _read_rows(ctx.interim_dir / "cthru_line_items.csv")
     if actions and cthru_rows:
         law_list = _read_rows(ctx.config_dir / "law_list.csv")
-        matched, mismatches = check_cthru(actions, cthru_rows, law_list)
+        matched, mismatches = check_cthru(actions, cthru_rows, law_list, None, prior)
         _write_report(out / "cthru_mismatches.csv", CTHRU_COLUMNS, mismatches)
         unexplained = sum(m["status"] in ("unexplained", "missing_in_data", "not_in_cthru")
                           for m in mismatches)
@@ -864,7 +913,7 @@ def run(ctx: Context) -> int:
         )
     if actions:
         law_list = _read_rows(ctx.config_dir / "law_list.csv")
-        status = law_status(actions, cthru_rows, limits, law_list)
+        status = law_status(actions, cthru_rows, limits, law_list, prior)
         _write_report(ctx.reports_dir / "law_status.csv", LAW_STATUS_COLUMNS, status)
         counts = {s: sum(r["status"] == s for r in status) for s in schemas.LAW_STATUSES}
         print(

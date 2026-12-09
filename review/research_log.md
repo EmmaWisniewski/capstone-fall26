@@ -191,6 +191,9 @@ figure stays (CTHRU first) and the row is flagged `cthru_mismatch`. Unexplained,
 
 ## Supplemental differences from CTHRU, FY2021–FY2025 (Q28)
 
+*Closed 2026-12-08 (Emma): every difference below is now matched or marked explained in
+`review/queue_explanations.csv`, so the review queue is empty.*
+
 *Tierney, 2026-11-21; all 70 laws, CTHRU snapshot 2026-11-12.* What each supplemental difference in
 `reports/validation/cthru_mismatches.csv` is. **Fixed:**
 
@@ -231,8 +234,13 @@ figure stays (CTHRU first) and the row is flagged `cthru_mismatch`. Unexplained,
   (`REAUTH` rows, not counted). CTHRU books the carried-over balance as `supplemental`.
 - **2300-0100 and 7008-1116 (FY2023), 4512-0205, 8324-0050 and 1599-0026 (FY2024).** Explained
   above (Q29) and by Emily H. ("Amendment increases CTHRU doesn't show").
-- **3000-7040, 4590-0913, 8100-0012, FY2021 ($2,564,373).** Supplementals to FY2021 items that CTHRU's
-  FY2021 data doesn't show; FY2021's budget is outside the window. Not yet looked at.
+- **3000-7040, 4590-0913, 8100-0012, FY2021 ($2,564,373).** *Checked by Emma, 2026-12-08:* all three
+  are fee-revenue items, and 2021-29 §2 raises their ceilings. CTHRU folds each increase into the
+  item's ceiling instead of its supplemental column, to the dollar: 3000-7040 $185,185 printed in the
+  FY2021 budget (2020-227) + $264,373 = $449,558; 4590-0913 $507,937 + $1,000,000 = $1,507,937;
+  8100-0012 $2,200,000 + $1,300,000 = $3,500,000, each CTHRU's FY2021 ceiling. The comparison
+  now does this for a year whose budget is outside the window (Decision Log 2026-12-08), so they
+  match.
 - **FY2026: 48 items ($1,710,130,666) CTHRU has and we don't.** Supplementals approved in 2026, after
   the window (`approved_to` 2025-12-31). A known limitation, not an error.
 
