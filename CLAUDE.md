@@ -4,14 +4,14 @@ This repo builds a line-item dataset of Massachusetts state appropriations (laws
 
 ## Goal and priorities
 - **The goal is the dataset, plus a program someone else can re-run each year.** Next year an analyst at the State Auditor's office, who isn't a programmer and won't have Claude Code, clones this repo and follows `docs/RUNBOOK.md` to add a year's laws. Every step and command is an ask for them, so fewer steps and clearer instructions beat more settings or abstractions.
-- **The final deliverables** are the dataset (`data/output/ma_appropriations_cy{first}_{last}.csv` in the `exampledata.csv` format, plus the capital file), the runbook (`docs/RUNBOOK.md`) and the codebook (`docs/CODEBOOK.md`, still to write).
+- **The final deliverables** are the dataset (`data/output/ma_appropriations_cy{first}_{last}.csv` in the `exampledata.csv` format, plus the capital file), the runbook (`docs/RUNBOOK.md`) and the codebook (`docs/CODEBOOK.md`, first draft in pull request #82).
 - **Every task should make the file more complete, correct or easier to work with, or the program easier for someone else to run.** Before proposing work, say in one sentence how it does; if you can't, don't propose it.
 - **Your role is the software only:** the program, its data and its docs (runbook, codebook). Not the report, one-pager, presentation or its charts; if asked, say briefly that they're outside your role.
 - **Deadlines** (update when they pass):
   - **Fri 13 Nov 2026 (passed):** draft deliverables presented. The program has produced the file end to end since 12 Nov.
-  - **Fri 4 Dec:** the data is reliable: checked for completeness and correctness (including people reviewing randomly selected rows), edge cases handled, and the main file safe to total in Excel. The students present simple Excel bar graphs of it that day.
+  - **Fri 4 Dec 2026 (passed):** the data is reliable: checked for completeness and correctness, edge cases handled, and the main file safe to total in Excel; the students' Excel bar graphs of it were due that day. The random-row review is done and applied; what's left, including Q28 (the per-year totals against CTHRU), is in the 4 Dec checklist in `docs/OVERVIEW.md` §5.
   - **Fri 11 Dec:** final deliverables: the dataset, the runbook and the codebook, with a re-run the analyst can do and a spreadsheet that's easy to work with.
-- **Pick work from the task list in `docs/OVERVIEW.md` §5.** Until 4 Dec, checking the data and edge cases come first; re-run and documentation work waits unless it's tiny or helps the checking. After 4 Dec, the re-run, runbook and codebook come first.
+- **Pick work from the task list in `docs/OVERVIEW.md` §5.** Now that 4 Dec has passed, the re-run, runbook and codebook come first, with what's left on the 4 Dec checklist alongside.
 - **The presentation's figures:** the students make the charts themselves in Excel from the main file, so the file itself must be safe to total. Never work figures out for them in chat (see Data rules).
 - **Do what was asked, then stop.** Mention other problems in one line at the end; fix them only on a yes. Don't add files, settings or abstractions nobody asked for.
 
