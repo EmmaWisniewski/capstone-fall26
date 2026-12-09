@@ -123,16 +123,19 @@ The program's own run takes minutes.
 The `config/` folder holds the program's settings and lists (funds, line items, the law list). It
 comes from the original capstone group and was carried forward, so some of its lists are inherited.
 
-**What to do:** open `config/settings.toml` in a plain-text editor. Under `[scope]`:
-- add the new Acts volume to `discover_years`, plus the year after it (laws approved next year
-  can still belong to this year's budget, and the other way round);
-- **the fiscal years for the Comptroller's data need no change.** The `cthru` stage works them out
-  from the `primary_fy` column of the law list, so the new year's laws bring their fiscal year with
-  them in step 2. `cthru_fiscal_years` is there only to force a specific list, and is normally left
-  commented out (a `#` at the start of the line);
-- decide with your colleagues whether the dataset's **approval window** (`approved_from`,
-  `approved_to`) grows to include the new year. The finished files' names (`…_cy2021_2025.csv`)
-  follow the window automatically.
+**What to do:** open `config/settings.toml` in a plain-text editor. Under `[scope]`, the
+**approval window** (`approved_from`, `approved_to`) decides which laws are in the dataset. It's
+the only setting to change for a new year: decide with your colleagues whether it grows to include
+the new year (for example `approved_to = "2026-12-31"`). Everything else follows from it:
+- **the years the program searches for new laws** are every year of the window plus one either
+  side, because a law approved just outside the window can still belong to one of its budgets.
+  `discover_years` is there only to force a different list, and is normally left commented out (a
+  `#` at the start of the line);
+- **the fiscal years for the Comptroller's data:** the `cthru` stage works them out from the
+  `primary_fy` column of the law list, so the new year's laws bring their fiscal year with them in
+  step 2. `cthru_fiscal_years` is there only to force a specific list, and is normally left
+  commented out too;
+- **the finished files' names** (`…_cy2021_2025.csv`) follow the window automatically.
 
 **What to check:** nothing else needs a year. The program is meant to have no years written into
 it. If you find one, that's a bug: open an issue (Appendix A).
@@ -145,7 +148,7 @@ it. If you find one, that's a bug: open an issue (Appendix A).
 `new candidates: 4; laws: 74; requests: 9; files written: 9; problems: 0`.
 
 The stage:
-1. downloads the list of every law for each year in `discover_years` (one request per year,
+1. downloads the list of every law for each year it searches (the window plus a year either side; one request per year,
    about one per second, saved in `data/raw/`);
 2. checks each law **not already on the law list** for signs that it spends money:
    - a budget line item;

@@ -437,3 +437,12 @@ def test_run_adds_amendment_targets_from_read_amendments_output(root, tmp_path, 
     assert keys == ["2024-150", "2004-290"]
     laws.run(ctx)  # a second run adds nothing
     assert [r["law_key"] for r in schemas.read_csv(config / "law_list.csv")[1]] == keys
+
+
+def test_the_years_searched_follow_from_the_approval_window():
+    # decided 2026-12-08: one setting to change for a new year, not two
+    scope = {"approved_from": "2021-01-01", "approved_to": "2025-12-31"}
+    assert laws.discover_years(scope) == [2020, 2021, 2022, 2023, 2024, 2025, 2026]
+    assert laws.discover_years(scope | {"approved_to": "2026-12-31"})[-1] == 2027
+    assert laws.discover_years(scope | {"discover_years": [2023]}) == [2023]  # a forced list wins
+    assert laws.discover_years(scope | {"discover_years": []}) == []

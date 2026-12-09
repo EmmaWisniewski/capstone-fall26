@@ -10,10 +10,11 @@ chapter's JSON in ``data/raw/sessionlaws/{acts_year}/{chapter}.json`` and record
 per Acts volume, cached in ``data/raw/sessionlaws/_lists/{year}.json``. In that list the ``Year``
 field is the approval year; the Acts volume is the year requested.
 
-**Done: discovery** (runs first; skipped with ``--law``). For each year in ``[scope]
-discover_years``, every Act not yet on the law list is checked for appropriation signals (see
-``signals``) and, if any match, appended to config/law_list.csv with ``role = tbd`` for a person
-to decide. Existing rows are never changed or re-added, so ``excluded`` decisions stick.
+**Done: discovery** (runs first; skipped with ``--law``). For each Acts volume ``discover_years``
+gives (the approval window plus a year either side), every Act not yet on the law list is checked
+for appropriation signals (see ``signals``) and, if any match, appended to config/law_list.csv with
+``role = tbd`` for a person to decide. Existing rows are never changed or re-added, so ``excluded``
+decisions stick.
 
 Cache first: a file already in ``data/raw/`` is never re-downloaded (delete it to refresh), and
 unchanged content is never rewritten. Requests are throttled to ~1 per second with a User-Agent
@@ -101,7 +102,9 @@ class Client:
         contact = (self.http.get("contact_email") or "").strip()
         if not contact:
             raise SettingsError(
-                "set [http] contact_email in config/settings.toml before downloading (DESIGN §3.6)"
+                "no contact email: the Legislature's site is told who is downloading. Put your (or "
+                "your office's) email address in config/settings.toml, under [http], as "
+                'contact_email = "you@example.org" (runbook step 0; DESIGN §3.6)'
             )
         return f"{self.http['user_agent']} (+{contact})"
 
@@ -456,12 +459,23 @@ def append_to_law_list(path: Path, rows: list[dict[str, str]]) -> None:
     path.write_bytes(data + buf.getvalue().encode("utf-8"))
 
 
+def discover_years(scope: Mapping[str, Any]) -> list[int]:
+    """The Acts volumes to scan for candidates: ``[scope] discover_years`` if it is set, else every
+    year of the approval window plus one either side (decided 2026-12-08). A law approved just
+    before or after the window can still belong to one of its budgets: the FY2021 budget is in the
+    2020 volume, and supplementals approved the year after the window close its last fiscal year."""
+    if scope.get("discover_years") is not None:  # set, even to [], means exactly that list
+        return [int(y) for y in scope["discover_years"]]
+    first, last = int(scope["approved_from"][:4]), int(scope["approved_to"][:4])
+    return list(range(first - 1, last + 2))
+
+
 def run_discovery(ctx: Context, cache: RawCache, client: Client) -> tuple[int, list[str]]:
     """Append new candidates to the law list. Returns (how many, problems)."""
     path = ctx.config_dir / "law_list.csv"
     _, law_list = schemas.read_csv(path)
     records, problems = {}, []
-    for acts_year in ctx.settings["scope"]["discover_years"]:
+    for acts_year in discover_years(ctx.settings["scope"]):
         try:
             records[acts_year] = year_records(
                 cache, client, ctx.settings["sources"]["api_base"], acts_year
