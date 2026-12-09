@@ -273,9 +273,11 @@ of that review process.
 
 **Differences from the Comptroller (CTHRU) for identified reasons:**
 - Where a law and the Comptroller differ, the dataset keeps the law's figure (for anything but a
-  budget item) and the "Source or calculation for total" column reports the difference. Most
-  differences have been explained one by one; the explanations are in
-  `review/queue_explanations.csv`.
+  budget item) and the "Source or calculation for total" column reports the difference. Every
+  difference has been explained one by one; the explanations are in
+  `review/queue_explanations.csv`. A law's note counts every difference, including ones explained
+  during the review, so a law whose differences are all explained can still read "Total partly
+  checked".
 - Four items where the Comptroller's ceiling differs from the law's and no law in our list explains
   it: 7003-0201 and 8100-0018 (FY2022), 3000-7040 (FY2024), and 7006-0011 (FY2025).
 - **Increases the Comptroller data does not show:** a few outside-section increases in FY2024 laws
