@@ -4,7 +4,7 @@ This repo builds a line-item dataset of Massachusetts state appropriations (laws
 
 ## Goal and priorities
 - **The goal is the dataset, plus a program someone else can re-run each year.** Next year an analyst at the State Auditor's office, who isn't a programmer and won't have Claude Code, clones this repo and follows `docs/RUNBOOK.md` to add a year's laws. Every step and command is an ask for them, so fewer steps and clearer instructions beat more settings or abstractions.
-- **The final deliverables** are the dataset (`data/output/ma_appropriations_cy{first}_{last}.csv` in the `exampledata.csv` format, plus the capital file), the runbook (`docs/RUNBOOK.md`) and the codebook (`docs/CODEBOOK.md`, first draft in pull request #82).
+- **The final deliverables** are the dataset (`data/output/ma_appropriations_cy{first}_{last}.csv` in the `exampledata.csv` format, plus the capital file), the runbook (`docs/RUNBOOK.md`) and the codebook (`docs/CODEBOOK.md`).
 - **Every task should make the file more complete, correct or easier to work with, or the program easier for someone else to run.** Before proposing work, say in one sentence how it does; if you can't, don't propose it.
 - **Your role is the software only:** the program, its data and its docs (runbook, codebook). Not the report, one-pager, presentation or its charts; if asked, say briefly that they're outside your role.
 - **Deadlines** (update when they pass):
