@@ -313,11 +313,15 @@ These 20 stay in the review queue until a person can mark items explained (task 
 
 *Mario, 2026-11-21 to 2026-11-23; `random_review_sample_final 2.0.xlsx` (200 rows, drawn from `main`
 on 2026-11-21; the sheet's rows 2–101, "Excel row" below).* Each row was checked against the law
-text: amount, funding action, whether it counts, agency, purpose and policy area. **90 match.** The
-10 marked "No" are all about the **agency name**, which the sheet showed in CTHRU's wording; three
-more rows (42, 60, 62) are marked "Yes" with a note that the agency is slightly off. The amounts,
-funding actions and counting were not found wrong in any of the 100 rows. Where each stands on the
-27 Nov run (agency names follow the law's wording, Decision Log 2026-11-27):
+text: amount, funding action, whether it counts, agency, purpose and policy area.
+
+*Corrected 2026-12-08 (Emma), from the filled-in sheet itself, which reached the project that day.*
+The sheet marks **88 rows "Yes", 9 "No" and 3 "Unclear" or "Maybe"**. An earlier version of this
+entry said 90 matched and that the 10 "No" rows were all agency names; in the sheet, the agency-name
+notes are on "Yes" rows, and the "No" rows are the ones in the second table below. 80 of the "Yes"
+rows say nothing is wrong; each now has a line in `review/corrections.csv` marking it "Human
+reviewed" (Decision Log 2026-11-27). The agency-name notes, and where each stands on the 27 Nov run
+(agency names follow the law's wording, Decision Log 2026-11-27):
 
 | Excel row | Record | Problem | Status |
 |---|---|---|---|
@@ -334,7 +338,20 @@ funding actions and counting were not found wrong in any of the 100 rows. Where 
 | 48 | 2022-042-S2B-4000-1701-INC-1 | The row's own heading, "Office of the Secretary of Health and Human Services", was replaced by the item's budget name | Fixed: a row with its own printed heading keeps it (about 12 amendment rows with the same fault, for example 2021-076 §2CI 4000-0005) |
 | 60 | 2022-126-S2-5011-0100-ORIG-1 | Marked "Yes" with a note | The name matches the law's heading ("Department of Mental Health"); no change |
 
-The filled-in sheet stays with Mario. Rows 101–200 are below.
+**The "No", "Unclear" and "Maybe" rows** (checked against the laws by Emma, 2026-12-08):
+
+| Excel row | Record | Mario's note | Finding |
+|---|---|---|---|
+| 79, 80 | 2022-268-S2A-1599-6060-NEW-1 ($50,000,000), 2022-268-S2A-1599-6066-NEW-1 ($225,000,000) | "not new money"; "there may be several hundred million dollars missing" | Right as they are. §2A appropriates from "the General Fund or the federal COVID-19 response fund", and CTHRU books 1599-6066 to fund 2005 (Federal COVID-19 Response Fund) and 1599-6060 to fund 2007 (Broadband Innovation Fund, filled with ARPA money). Both are federal under the partner's rule (Q1), so they're kept, flagged and not counted |
+| 51 | 2022-042-S47-1599-2026-INC-1 (+$24,000,000) | "revisions may be needed" | Right as it is: CTHRU books 1599-2026 to fund 2005, so the increase is federal and not counted (Q1) |
+| 85 | 2023-002-S35-7008-1116-REAUTH-1 (FY2020) | "previously funded should say yes" | A pattern: the program has no data before FY2021 (CTHRU's first year downloaded), so it answered "No" for every row of FY2021 or earlier (84 rows of the main file, 59 of the capital file). Now `Unknown` (Decision Log 2026-12-08) |
+| 24 | 2021-024-S79-1595-6368-PURP-1 | "may need to say 403,047,919" | The amount is blank by design (no money changes). But §79 only changes the item's end date ("June" to "December"), so it's a reauthorization, not a change of purpose: corrected in `review/corrections.csv` (funding action and column 16) |
+| 23 | 2021-024-S77-1595-6368-PURP-1 | the same note | Right as it is: §77 adds wording (a project manager for the Berkshire Flyer), a change of purpose with no amount |
+| 27 | 2021-029-S47-8324-0000-REAUTH-1 | "alteration of purpose is more appropriate" | §47 does both: it allows stipends above $3,000 and makes the money available through June 30, 2022. The reader records a section that extends a date as a reauthorization; neither counts, so no change |
+| 74, 75, 76 | 2022-268-S202/S203-8000-0313-REAUTH-1, 2022-268-S215-1595-6368-REAUTH-1 | "it is blank" (Unclear, Maybe) | Right as they are: each section only makes the money available until June 30, 2023, so there's no amount |
+| 77, 78 | 2022-268-S228-4003-0100-RED-1, 2022-268-S234-2310-0200-RED-1 | a −$10,000,000 that should count $0; a missing −$100,000 | Handled 27 Nov: each row now carries a note (the money moves to 4003-0122; the figure is already in the item), Decision Log 2026-11-27 |
+
+The filled-in sheet is with Mario; a copy reached the project on 2026-12-08. Rows 101–200 are below.
 
 ## Random-row review, rows 101–200
 
@@ -352,7 +369,10 @@ counts, agency, purpose and policy area. **93 match.** The 7 that don't, and wha
 | 149 | 2024-206-S2-1599-6073-INC-1 | VOCA Bridge +$20,000,000 marked federal because CTHRU books the item to the ARPA fund; the reviewer judges this increase state money | Corrections: counts, $20,000,000 |
 | 160 | 2024-248-S86-7006-0071-RED-1 | A real −$25,000 counted $0: FY2024's override restored the item to $3,332,411, but the check compared against the post-veto printed $3,307,411 (Q30) | Correction: −$25,000 |
 
-The filled-in rows (Matches / What is wrong / Reviewer / Date) went back to Mario for the shared sheet.
+The filled-in rows (Matches / What is wrong / Reviewer / Date) went back to Mario for the shared sheet,
+but the copy that reached the project on 2026-12-08 has these 100 rows blank. The 93 that match are
+taken from this entry (every row except the 7 above) and each has a line in `review/corrections.csv`
+marking it "Human reviewed".
 
 ## How the data was made: notes moved from the Status Board
 Moved from DESIGN §21 when the Status Board was retired, 2026-11-18. Facts about how parts of the

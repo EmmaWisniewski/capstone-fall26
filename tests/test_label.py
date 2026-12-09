@@ -308,6 +308,16 @@ def test_previously_funded_means_the_year_before_only():
     assert label.previously_funded("", 2024, funded) == "Unknown"
 
 
+
+def test_previously_funded_is_unknown_before_the_first_year_of_data():
+    # Mario's random-row review: 2023-002 §35 changes a FY2020 item, and the program has no data
+    # for FY2019, so "No" would be a guess (Decision Log, 2026-12-08)
+    funded, _ = label.funded_years([cthru("7008-1116", 2021, original=5)], [])
+    assert label.previously_funded("7008-1116", 2020, funded, first_year=2021) == "Unknown"
+    assert label.previously_funded("7008-1116", 2021, funded, first_year=2021) == "Unknown"
+    assert label.previously_funded("7008-1116", 2022, funded, first_year=2021) == "Yes"
+    assert label.previously_funded("9999-0001", 2022, funded, first_year=2021) == "No"
+
 def test_a_reduction_to_zero_is_not_funded():
     rows = [action("a", "1234-5678", 2023, "NEW", 500), action("b", "1234-5678", 2023, "RED", -500)]
     funded, _ = label.funded_years([], rows)
