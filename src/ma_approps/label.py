@@ -404,9 +404,15 @@ def funded_years(
     return funded, gaa
 
 
-def previously_funded(line_item: str, fiscal_year: int, funded: set[tuple[str, int]]) -> str:
-    """Q3: the year before only. A row with no line item can't be checked."""
-    if not line_item:
+def previously_funded(
+    line_item: str, fiscal_year: int, funded: set[tuple[str, int]], first_year: int | None = None
+) -> str:
+    """Q3: the year before only. ``Unknown`` when it can't be checked: a row with no line item, or
+    one whose year before is earlier than ``first_year``, the first fiscal year the program has data
+    for (CTHRU's earliest year downloaded). Without that, every row of the window's first year, and
+    every later change to an older item, read "No" (84 main-file and 59 capital-file rows on the
+    8 Dec 2026 run; Decision Log 2026-12-08, from Mario's random-row review)."""
+    if not line_item or (first_year is not None and fiscal_year - 1 < first_year):
         return "Unknown"
     return "Yes" if (line_item, fiscal_year - 1) in funded else "No"
 
@@ -464,6 +470,8 @@ def label_rows(
     cthru_departments = Departments(cthru_rows)
     latest_account = {r["line_item"]: r for r in sorted(cthru_rows, key=lambda r: r["fiscal_year"])}
     funded, gaa_funded = funded_years(cthru_rows, funding_rows)
+    first_year = min((int(r["fiscal_year"]) for r in cthru_rows), default=None)
+
     def agency_for(r: Row) -> str:
         account = cthru.get((r["line_item"], int(r["fiscal_year"])))
         secretariat = secretariats.get((r["law_key"], r["section"], r["line_item"]), "")
@@ -553,7 +561,7 @@ def label_rows(
             program_purpose_method=purpose_method,
             policy_area=area,
             policy_area_method=method,
-            previously_funded=previously_funded(r["line_item"], fy, funded),
+            previously_funded=previously_funded(r["line_item"], fy, funded, first_year),
             one_time_or_recurring=one_time_or_recurring(r, gaa_funded),
             new_or_reapprop=new_or_reapprop(r),
         )
