@@ -321,3 +321,31 @@ def test_catalog_drift_is_a_change_of_cthru_name_or_department_not_of_capitals()
         ("7061-9612", "2022", "CTHRU name changed"),
         ("7061-9612", "2023", "CTHRU department changed"),
     ]
+
+
+def test_a_first_year_fee_item_increase_is_added_to_the_ceiling_its_budget_printed():
+    # Q28: FY2021's budget is outside the window, so 2021-29 §2's +$1,300,000 to 8100-0012 is
+    # compared with CTHRU's ceiling: $2,200,000 printed + $1,300,000 = $3,500,000 (2026-12-08)
+    inc = action(fiscal_year="2024", funding_action="INC", amount_kind="delta", amount="1300000",
+                 law_key="2021-29", line_item="8100-0012")
+    rows = [cthru("8100-0012", "2024", retained_revenue_ceiling="3500000")]
+    _, report = run_cthru([inc], rows)  # without the budget's ceiling: a difference
+    assert by_status(report) == {("supplemental", "8100-0012"): "not_in_cthru"}
+    prior = {("2024", "8100-0012"): 2200000}
+    assert validate.check_cthru([inc], rows, LAWS, None, prior) == (1, [])
+    rows = [cthru("8100-0012", "2024", retained_revenue_ceiling="3400000")]
+    _, report = validate.check_cthru([inc], rows, LAWS, None, prior)
+    assert by_status(report) == {("retained_revenue", "8100-0012"): "unexplained"}
+
+
+def test_prior_fee_ceilings_come_from_budgets_outside_the_window():
+    def law(key, role, fy):
+        return {"law_key": key, "law_type": "gaa", "role": role, "primary_fy": fy}
+
+    def item(key, line_item, ceiling):
+        return {"law_key": key, "line_item": line_item, "retained_revenue_ceiling": ceiling}
+
+    laws = [law("2020-227", "reference_only", "2021"), law("2024-140", "in_scope", "2025")]
+    items = [item("2020-227", "8100-0012", "2200000"), item("2020-227", "1000-0001", ""),
+             item("2024-140", "8100-0012", "9")]
+    assert validate.prior_fee_ceilings(items, laws) == {("2021", "8100-0012"): 2200000}
