@@ -23,13 +23,13 @@ CHECKED = (
 )
 
 
-def test_example_rows(root, samples_dir, tmp_path):
+def test_example_rows(practice_root, samples_dir, tmp_path):
     missing = [s for s in M1_STAGES if not getattr(cli.stage_module(s), "IMPLEMENTED", False)]
     if missing:
         pytest.skip(f"M1 stages not implemented: {', '.join(missing)}")
 
     ctx = Context(
-        root=root,
+        root=practice_root,
         raw_dir=samples_dir,
         interim_dir=tmp_path / "interim",
         output_dir=tmp_path / "output",

@@ -2,6 +2,7 @@
 
 import json
 from dataclasses import dataclass, field
+from datetime import date
 
 import pytest
 
@@ -347,6 +348,38 @@ def test_run_discovers_from_the_cache_offline_but_not_for_one_law(root, tmp_path
     ctx = Context(root=tmp_path, raw_dir=raw, settings=settings, offline=True)
     laws.run(ctx)
     assert [r["law_key"] for r in schemas.read_csv(config / "law_list.csv")[1]] == ["2023-10"]
+
+
+def test_discovery_skips_a_year_with_no_laws_yet(root, tmp_path):
+    # The search runs one year past the window, so early on that year has no volume yet and the
+    # Legislature answers 400 (2027 on 9 Dec 2026). Skipped with a note and asked again next run,
+    # not a problem; a later year isn't asked for at all. A 400 for an earlier year (a volume too
+    # old for the API) is still a problem.
+    (tmp_path / "raw").mkdir()
+    config = tmp_path / "config"
+    config.mkdir()
+    (config / "law_list.csv").write_text(",".join(schemas.columns("law_list")) + "\n", "utf-8")
+    settings = load_settings(root / "config" / "settings.toml")
+    settings["http"] = HTTP
+    settings["scope"] = settings["scope"] | {"discover_years": [2022, 2023, 2024, 2025]}
+    body = json.dumps([act(10, "<p>The sum of $5 is hereby appropriated.</p>")]).encode()
+    routes = {
+        f"{API}/SessionLaws/2022": FakeResponse(400),
+        URL: FakeResponse(content=body),
+        f"{API}/SessionLaws/2024": FakeResponse(400),
+    }
+    client, session, _ = make_client(routes)
+    ctx = Context(root=tmp_path, raw_dir=tmp_path / "raw", settings=settings)
+    cache = laws.RawCache(ctx.raw_dir)
+    jan_2024 = date(2024, 1, 5)
+    found, problems = laws.run_discovery(ctx, cache, client, today=jan_2024)
+    assert found == 1
+    assert [p.split(":")[0] for p in problems] == ["discovery, 2022"]
+    assert f"{API}/SessionLaws/2025" not in [url for url, _ in session.calls]
+    assert not cache.exists(laws.year_list_path(2024))
+    offline, _, _ = make_client({}, offline=True)
+    _, problems = laws.run_discovery(ctx, cache, offline, today=jan_2024)
+    assert [p.split(":")[0] for p in problems] == ["discovery, 2022"]
 
 
 # --- amendment targets ----------------------------------------------------------------------

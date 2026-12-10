@@ -32,6 +32,12 @@ output for the two bond samples (workstream A; DESIGN §11.2 "Bond laws"):
 - `bond_authorizations.csv`: each borrowing-limit section, in the format of
   `bond_authorizations_raw.csv` (DESIGN §7.16, decided 2026-11-06), without the reader columns.
 
+`law_list_2021_2025.csv` is a practice copy of `config/law_list.csv` as it stood for the 2021–2025
+dataset (9 Dec 2026). Tests whose answers depend on the years use it, with the 2021–2025 window,
+through the `practice_root` fixture in `tests/conftest.py`, so they still pass after next year's
+analyst widens the real window and decides the new year's laws (runbook steps 1–2). Don't update
+it for a new year.
+
 `para_start`/`para_end` use the paragraph numbering of `paragraphs.py` (PR #6): 0-based, counting
 non-empty paragraphs. `tests/test_law_list_and_samples.py` checks that every ID and amount appears
 in the sample's text, and that the items add up to the borrowing limits, except for 2024-139 §4,
