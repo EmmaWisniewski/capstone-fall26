@@ -83,6 +83,24 @@ def check_law_list(rows: list[dict[str, str]], scope: dict) -> list[Problem]:
     return problems
 
 
+def excluded_in_window(rows: list[dict[str, str]], scope: dict) -> list[str]:
+    """Law keys marked ``excluded`` although approved inside the window. A law left out only
+    because it came after an earlier window (the FY2027 budget, 2026-137, before 2026 was added)
+    is never offered again as a candidate, so a person re-decides each one (runbook step 1).
+    Reported, not a failure: some are excluded on their merits (2022-24, a misprinted citation)."""
+    lo = date.fromisoformat(scope["approved_from"])
+    hi = date.fromisoformat(scope["approved_to"])
+    keys = []
+    for r in rows:
+        try:
+            approved = date.fromisoformat(r["approved_date"])
+        except ValueError:
+            continue  # already reported by the schema check
+        if r["role"] == "excluded" and lo <= approved <= hi:
+            keys.append(r["law_key"])
+    return keys
+
+
 def check_record_ids(table: str, rows: list[dict[str, str]]) -> list[Problem]:
     problems = []
     seen: set[str] = set()
@@ -866,6 +884,15 @@ def run(ctx: Context) -> int:
     print(
         f"  schema problems: {len(schema_problems)}; unexplained unread rows: {len(unread)}"
     )
+    excluded = excluded_in_window(
+        _read_rows(ctx.config_dir / "law_list.csv"), ctx.settings["scope"]
+    )
+    if excluded:
+        print(
+            f"  excluded laws approved inside the window: {len(excluded)} "
+            f"({', '.join(excluded)}); check each is left out on purpose "
+            "(runbook step 1; reported, not a failure)"
+        )
     if orphaned:
         print(
             f"  explanations matching no unread row: {len(orphaned)} in "

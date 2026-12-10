@@ -137,6 +137,13 @@ the new year (for example `approved_to = "2026-12-31"`). Everything else follows
   commented out too;
 - **the finished files' names** (`…_cy2021_2025.csv`) follow the window automatically.
 
+**If the window grows, re-decide the new year's laws that are already on the law list.** Some were
+added while that year was still outside the window, and marked `reference_only` or `excluded` only
+for that reason (for 2026: the FY2027 budget, 2026 ch. 137, and six other laws). The program never
+offers a law on the list again, so you change their `role` yourself in step 2. `validate` names
+them: it fails on a `reference_only` law approved inside the window, and lists the `excluded` ones
+for you to check.
+
 **What to check:** nothing else needs a year. The program is meant to have no years written into
 it. If you find one, that's a bug: open an issue (Appendix A).
 
@@ -149,7 +156,9 @@ it. If you find one, that's a bug: open an issue (Appendix A).
 
 The stage:
 1. downloads the list of every law for each year it searches (the window plus a year either side; one request per year,
-   about one per second, saved in `data/raw/`);
+   about one per second, saved in `data/raw/`). A year with no laws yet, usually the year after
+   the window when you run soon after it ends, is skipped with a note (`skipped, no laws published
+   yet`) and asked for again on the next run;
 2. checks each law **not already on the law list** for signs that it spends money:
    - a budget line item;
    - "hereby appropriated";
@@ -190,7 +199,9 @@ Also fill in `law_type` (DESIGN §9.1), a short `law_name`, `primary_fy` where i
 
 **What to check**
 - `python -m ma_approps validate` should report no law-list problems. (It checks, for example, that
-  `reference_only` laws really were approved outside the window.)
+  `reference_only` laws really were approved outside the window.) It also lists every `excluded`
+  law approved inside the window: check that each is left out on purpose (in 2021–2025, only
+  2022 ch. 24, a misprinted citation).
 - Running the stage again should say `new candidates: 0`.
 
 **If something's wrong**
@@ -283,8 +294,8 @@ used.
 **If something's wrong**
 - **CTHRU doesn't answer, or is slow:** run the stage later. Until then, add `--offline` to use the
   last download saved; the results are only as current as that download.
-- **A fiscal year is missing:** check that the year's budget is on the law list with `primary_fy`
-  filled in (step 2).
+- **A fiscal year is missing:** check that the year's budget is on the law list as `in_scope`, with
+  `primary_fy` filled in (steps 1 and 2).
 - **CTHRU changed its format** (the stage stops with an error naming a missing field): all the
   code that reads CTHRU is in one file, `src/ma_approps/cthru.py`. Open an issue.
 
@@ -534,6 +545,7 @@ a clean year looks like this (your numbers will differ):
 
 ```
 schema problems: 0; unexplained unread rows: 0
+excluded laws approved inside the window: 1 (2022-24); check each is left out on purpose (runbook step 1; reported, not a failure)
 amendment amounts: 92 changes, 27 to review in amendment_amounts.csv (each goes to a person: Q21, Q27)
 CTHRU comparison: 4436 match, 87 differ (82 unexplained) in cthru_mismatches.csv (reported, not a failure)
 bond totals: 39 of 47 in-scope limits match their items, 8 reported in bond_totals.csv (reported, not a failure: Q11)
