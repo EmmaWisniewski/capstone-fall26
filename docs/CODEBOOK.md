@@ -289,6 +289,11 @@ of that review process.
   §48 and 2024 ch. 139 §4. Possible explanations include federal reimbursement or items meant to
   overlap. Their federal split is `Unknown`, so the full item amounts are included in the capital
   total.
+- **Some bond money will be repaid or reduced by federal money of an unstated amount:** 2020 ch. 383
+  §34 ($1,250,000,000 of federal grant anticipation notes, repaid from federal highway funds and
+  covering "a portion" of the costs) and 2021 ch. 15 §6 (item 4000-2026, $400,000,000, whose bonds
+  federal reimbursements are to reduce). Their federal split is `Unknown`, so the full amounts are in
+  the capital total, which may overstate the state's own borrowing.
 - **2024 ch. 139 (FutureTech Act) names no fund to repay its bonds,** so "Fund paying the bonds" is
   blank for its 12 items.
 
