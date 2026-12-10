@@ -351,3 +351,17 @@ def test_a_capitals_heading_with_items_straight_under_it_is_not_a_parent():
         ("MASSACHUSETTS DEVELOPMENTAL DISABILITIES COUNCIL.", ""),
         ("", "Military Division."),
     ]
+
+
+def test_a_misprinted_override_note_is_still_a_note_not_a_heading():
+    # 2021-24 above 2310-0200 (random-row review, 2026-12-09): "Th Legislature overrode ..."
+    items, unread = read(
+        "<p>SECTION 2.</p><p>Division of Fisheries and Wildlife.</p>"
+        "<p>The Governor reduced the following item, for message see House, No. 4019.</p>"
+        "<p>Th Legislature overrode the Governor's action.</p>"
+        "<p>2310-0200 For the division ...... $5,000</p><p>2310-0300 For hunters ...... $9</p>"
+    )
+    first, second = items
+    assert first["veto_kind_inline"] == "overridden"
+    heading = "Division of Fisheries and Wildlife."
+    assert first["agency_header_raw"] == second["agency_header_raw"] == heading

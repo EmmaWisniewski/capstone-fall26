@@ -30,7 +30,7 @@ from ma_approps.context import Context
 from ma_approps.paragraphs import ITEM_START_RE, TRAILING_AMOUNT_RE, paragraphs
 
 IMPLEMENTED = True
-READER_VERSION = "0.2.2"
+READER_VERSION = "0.2.3"
 
 # Law types read here; bonds go to read_bonds (A) and interim budgets to read_amendments (C)
 LAW_TYPES = ("gaa", "supplemental", "surplus", "other")
@@ -49,7 +49,9 @@ END_RE = re.compile(r"^Approved,")
 # A replacement amount printed on its own line under a struck one (2025-9 item 1595-6368)
 BARE_AMOUNT_RE = re.compile(r"^\$[\d,]+\.?$")
 
-VETO_NOTE_RE = re.compile(r"^(?:The\s+)?(?:Governor|Legislature)\b", re.IGNORECASE)
+# 2021-24 misprints "Th Legislature overrode the Governor's action." (above 2310-0200; random-row
+# review, 2026-12-09), so "Th" is accepted too
+VETO_NOTE_RE = re.compile(r"^(?:The?\s+)?(?:Governor|Legislature)\b", re.IGNORECASE)
 # A veto note must also use veto words: notes are bold in most budgets but not in 2021-24 and
 # 2022-126, and the bold header "LEGISLATURE." (item 9500-0000) is not a note. "dissaproved" is
 # misspelled in 2025-9.
