@@ -382,6 +382,26 @@ but the copy that reached the project on 2026-12-08 has these 100 rows blank. Th
 taken from this entry (every row except the 7 above) and each has a line in `review/corrections.csv`
 marking it "Human reviewed".
 
+## Random-row review, second sample (seed 2027)
+
+*Mario, 2026-12-02; `random_review_sample_seed2027_2026-12-02.xlsx` (200 new rows of the main file).
+Checked against the laws by Emma, 2026-12-09.* 191 rows marked "Yes", 9 "No". 186 of the "Yes" rows
+say nothing is wrong; the 171 not already confirmed in the first sample each have a line in
+`review/corrections.csv` marking them "Human reviewed". Five "Yes" rows carry a note: "Agency is blank"
+on three rows with no line item (by design), and "Previous funding" on two FY2021 rows (now `Unknown`,
+Decision Log 2026-12-08). The "No" rows:
+
+| Excel row | Record | Mario's note | Finding |
+|---|---|---|---|
+| 6 | 2021-024-S2-2310-0317-ORIG-1 | "Agency is wrong" | **A misprint in the law.** 2021-24 prints "Th Legislature overrode the Governor's action." above 2310-0200 and 2511-0100. The reader didn't take it for a veto note, so it became an agency heading for 11 rows, and the two items it's about read "reduced". Fixed at the reader (`read_items` 0.2.3): the note is recognized, the two items are `overridden`, and the 11 rows take the heading above them (Department of Fish and Game, Department of Agricultural Resources) |
+| 177 | 2025-009-S2D-0320-1808-ORIG-1 | "Agency Name" | **18 §2D federal grants under the "Committee for Public Counsel Services" heading** (2021-24, 2022-126, 2023-28, 2024-140, 2025-9) showed "Supreme Judicial Court": their 0320 item numbers are an SJC prefix, and the safeguard against inherited headings (Decision Log 2026-11-27, (4)) swapped in the SJC. The grants are CPCS's (the Innocence Program, preventing wrongful convictions). Corrected in `review/corrections.csv`; adjusting the safeguard is a task row for later |
+| 44 | 2021-102-S2A-1599-2053-NEW-1 ($10,000,000) | "Reserve/Transfer Wording" | **Only passes money into a trust fund** ("provided, that funds shall be transferred to the Massachusetts Tourism Trust Fund"), so under the 21 Nov rule for such items it doesn't count (Q2, Q15). The program's check doesn't catch this wording; corrected in `review/corrections.csv`. The operating total is $10,000,000 lower |
+| 84, 85 | 2022-268-S2A-1599-6063-NEW-1, 2022-268-S2A-1599-6089-NEW-1 | "5 million should count"; "partly state money" | Right as they are: §2A appropriates "from the General Fund or the federal COVID-19 response fund", neither item names a fund, and CTHRU books both entirely to fund 2005 (Federal COVID-19 Response Fund), so they're federal (Q1) |
+| 111 | 2023-028-S67-1410-0250-INC-1 | "alteration of purpose" | Right as it is: §67 changes a figure inside a 2008 item, which counts $0 (Q21, Q27); the row's note says so |
+| 123, 168, 199 | 2023-077-S2CI-4180-0100-PAC-1, 2025-009-S2-0610-0010-ORIG-1, 2025-073-S2CII-7002-0018-REAUTH-1 | agency name | Right under the rule (Decision Log 2026-11-27): the office the law names (the heading "Soldiers' Home in Massachusetts"; "the office of economic empowerment" in 0610-0010's text), and for 7002-0018 a bare "Office of the Secretary" heading, which takes the line's department |
+
+The filled-in sheet is with Mario; a copy reached the project on 2026-12-09.
+
 ## How the data was made: notes moved from the Status Board
 Moved from DESIGN §21 when the Status Board was retired, 2026-11-18. Facts about how parts of the
 dataset were built that aren't recorded elsewhere; counts are as of the date given.
