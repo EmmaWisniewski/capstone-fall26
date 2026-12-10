@@ -52,4 +52,4 @@ Run stages with `python -m ma_approps run --stage {laws…validate|all} [--law 2
 - `review/` — `corrections.csv` (one-row fixes) and `research_log.md` (reasoning); policy-area labels go in `config/line_item_catalog.csv`
 - `data/raw/` — download cache (law texts, CTHRU snapshots), never committed
 
-The `laws` stage identifies itself with `contact_email` in `config/settings.toml`, already set to the group's chosen address (DESIGN §20, Q18). No API key is needed.
+The `laws` stage identifies itself with `contact_email` in `config/settings.toml`: fill in your own address before downloading (runbook step 0). No API key is needed.

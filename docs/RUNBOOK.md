@@ -91,9 +91,9 @@ Excel to read it is fine.
    | `.venv\Scripts\activate` | `source .venv/bin/activate` |
    | `pip install -e ".[dev]"` | `pip install -e ".[dev]"` |
 
-5. **Replace the contact email.** The program tells malegislature.gov who is downloading, using
-   `contact_email` in `config/settings.toml`. It still holds the fall 2026 group's address. Put in
-   your or your office's email address. The site may treat it as public record, and the repository is public.
+5. **Put in a contact email.** The program tells malegislature.gov who is downloading, using
+   `contact_email` in `config/settings.toml`, which is empty when you first copy the project. Put in
+   your or your office's email address, between the quotes. The site may treat it as public record, and the repository is public.
    Record the change in the Decision Log (DESIGN §20).
 6. **Make a branch** for the year's work (Appendix A explains branches):
    `git switch -c add-2026-laws`.
