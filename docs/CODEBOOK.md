@@ -19,6 +19,7 @@ Auditor) or the student group, the decision is recorded in the Decision Log
 7. [What counts toward totals](#7-what-counts-toward-totals)
 8. [Known limitations](#8-known-limitations)
 9. [Sources and validation](#9-sources-and-validation)
+10. [The extended file](#10-the-extended-file)
 
 ---
 
@@ -29,6 +30,9 @@ Auditor) or the student group, the decision is recorded in the Decision Log
 | **Main file**, `ma_appropriations_cy2021_2025.csv` | One action a law took on one line item: an original appropriation in a budget, a supplemental increase, a reduction, a change of purpose, a transfer, money carried into the next year, and so on. A line item funded in five budgets has five rows. |
 | **Capital file**, `ma_capital_authorizations_cy2021_2025.csv` | One item of a bond law: authority to borrow for a capital project. Same columns as the main file, plus 11 about the borrowing limit that covers the item. |
 | **Summary file**, `ma_appropriations_summary_cy2021_2025.csv` | One total: the money counted for a fiscal year, overall or for one policy area or funding action. Made from the two files above, so it follows the same counting rules. |
+
+For researchers, an **extended file** (`ma_appropriations_extended_cy2021_2025.csv`) holds all of
+these rows with every column the program keeps (§10).
 
 **Which laws are in-scope:** Every law with an approval date falling between 1 Jan 2021 and
 31 Dec 2025, inclusive, and which appropriates money or changes an appropriation: General
@@ -343,3 +347,36 @@ rows the program can't build are kept by hand, with a quote from the law
 **Which run a file comes from:** Each published copy of the files goes on a GitHub release. The
 notes on each GitHub release name the version of the program that made it. The program's message at
 the end of each run gives the row counts and both totals, so a copy can be matched to its run.
+
+---
+
+## 10. The extended file
+
+`ma_appropriations_extended_cy2021_2025.csv` is for researchers who want everything the program
+knows about each row. It has one row per action, like the main file, and contains every row of
+the main file and the capital file, plus wording-only changes to bond items.
+Its totals follow the same rules as the other files: filter "In file" to `Main` or `Capital`, and add
+up "Amount counted toward total ($)" only (§2).
+
+The extended file's columns include "In file," every column of the main file (§3), every column of
+the capital file (§4; blank for any rows that aren't bond items), and finally the following 15
+columns:
+
+| Column | Definition |
+|---|---|
+| **In file** | Which published file the row is in: `Main`, `Capital`, or `Extended only` (a wording-only change to a bond item: no amount, never counted). Filter to `Main` to get exactly the main file's rows, or to `Capital` for the capital file's. |
+| **Law key** | The law's short key, year and chapter, e.g. `2023-28` (the key the law list and the Record ID use). |
+| **Law amended** | For a row that changes an earlier law's item, that earlier law's key (e.g. `2019-41`). Blank when the row does not amend an earlier law. |
+| **Fiscal-year rule** | How "Fiscal year" was set: `stated` (the law's section says the year), `target_act` (the year of the budget the row changes), or `enactment_fy` (the fiscal year containing the approval date: bond items, and money available until a later date). |
+| **Money available through** | The date until which the money may be spent, when the law sets one, as month/day/year. |
+| **Section type** | What kind of section the row comes from: `approp_main` (a budget's or supplemental's §2), `approp_new` (a supplemental's §2A), `isf` (§2B chargebacks), `federal_grants` (§2D), `trust_transfer` (§2E), `surtax` (§2F), `capital` (a bond law's item sections), `outside` (an outside section), `interim` (an interim budget), or `prior_approp` (§2CI and §2CII: money carried into the next year). |
+| **Amount kind** | What the amount means: `appropriation`, `retained_revenue_ceiling` (the most a fee-funded item may spend), `bond_authorization`, `transfer`, `change` (an increase or reduction to an existing item), `prior_appropriation_continued`, `interim`, or `none` (no amount). |
+| **Amount source** | Where the amount comes from: `cthru` (the Comptroller's enacted amount, for annual budget items), `law_text` (the law's printed amount), or `manual` (a row kept by hand, with a quote from the law). |
+| **Amount printed in the law ($)** | The figure the law prints, before any veto. For a budget item it can differ from "Appropriation/change ($)", which is the Comptroller's figure after vetoes and overrides. |
+| **Primary fund** | The fund the money comes from: the one with the largest share, or the first named when no shares are known. Blank for bond items (for these, the repayment fund is "Fund paying the bonds"), and for rows that name no fund. |
+| **Funds and shares** | Every fund with its share, e.g. `General Fund 80.49%; Education and Transportation Fund 19.41%`. A fund listed without a share is one the Comptroller names for an item whose law prints no split. |
+| **Federal share** | The proportion of the amount that is federal, from 0 to 1 (1 means all federal); blank when none. "Amount counted toward total ($)" already leaves it out. |
+| **Flags** | Markers, separated by `;`: `federal` (some or all of the money is federal), `federal_mixed` (part federal, part state), `isf_chargeback` (one agency paying another), `trust_transfer` (money moved into a trust fund), `fund_transfer_chain` (money moved through a reserve or escrow fund), `arpa_reallocation` (allowed but not used in this run), `multi_year` (money available beyond the fiscal year), `retained_revenue` (a fee-funded item), `veto_unverified` (the row's veto status can't be checked against the Comptroller's data: every federal grant item, and bond items from laws where a veto is marked), `cthru_mismatch` (differs from the Comptroller, kept on purpose), `manual_row` (kept by hand), or `low_confidence_parse` (the program was less sure of its reading). |
+| **Agency heading as printed** | The heading the law prints above the item, exactly as printed. "Agency / office" is the office chosen by the rule in §3, which may differ. |
+| **Full item text** | The item's full text as printed in the law, with any struck words removed; for a change to an earlier item, the amending section's text. 13 texts are longer than an Excel cell can hold; they're cut at 32,000 characters and end "[text cut: the full section is at the Source URL]". |
+| **Paragraph in the law** | Where the row's text begins in the law, as a paragraph number in the program's reading of the law. Blank for most changes made by a later law, and a few other rows: for these, "Section" notes where they are. |

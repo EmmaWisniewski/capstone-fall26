@@ -302,18 +302,20 @@ finish, and is what you'll type after every batch of decisions or fixes from now
 | `label` | fills six columns for every row: agency, program/purpose, policy area, previously funded, one-time or recurring, new or re-appropriation | `labels: 8309 rows; 319 waiting for a policy-area review; format problems: 0` |
 | `export` | applies your corrections and writes the finished files, the summary and the review queue | the lines below |
 
-`export` writes four files, and says so:
+`export` writes five files, and says so:
 
 ```
 main file: 8032 rows (1518 human reviewed), $279,846,836,779 counted toward the operating total: ma_appropriations_cy2021_2025.csv
 capital file: 214 rows (1 without a borrowing limit), $47,940,279,195 counted toward the capital total: ma_capital_authorizations_cy2021_2025.csv
 summary: 195 rows, counted totals by fiscal year (FY2009–FY2026): ma_appropriations_summary_cy2021_2025.csv
+extended file: 8309 rows (8032 main, 214 capital, 63 only here: wording changes to bond items): ma_appropriations_extended_cy2021_2025.csv
 review queue: 80 rows (79 cthru_mismatch, 1 combine_problem); 63 explained in queue_explanations.csv: review_queue.csv
 ```
 
-The first three are the dataset, in `data/output/`: the **main file**, the **capital file** (bond
-items) and the **summary file** (ready-made totals). The fourth, `review/review_queue.csv`, is your
-to-do list for step 6.
+The first four are the dataset, in `data/output/`: the **main file**, the **capital file** (bond
+items), the **summary file** (ready-made totals) and the **extended file** (every row of the first
+two, plus the wording-only changes to bond items, with every column the program keeps; codebook
+§10). The fifth, `review/review_queue.csv`, is your to-do list for step 6.
 
 **What to check**
 - `format problems: 0` from `combine` and `label`.
@@ -609,7 +611,7 @@ CTHRU download.
 4. **Make a GitHub release** (a fixed, downloadable copy): on the project's GitHub page, click
    **Releases**, then **Draft a new release**. Create a tag named for the run, such as
    `dataset-2027-01-15`, from the `main` branch. In the notes, give the version code from step 3,
-   the date of the CTHRU download, and the totals `export` printed. Attach the three files from
+   the date of the CTHRU download, and the totals `export` printed. Attach the four files from
    `data/output/` and, from that run, `reports/law_status.csv` and the files in
    `reports/validation/`. Click **Publish release**.
 5. **Send the files** to whoever needs them, with the release's link.
