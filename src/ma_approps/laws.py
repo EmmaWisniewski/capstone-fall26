@@ -470,19 +470,35 @@ def discover_years(scope: Mapping[str, Any]) -> list[int]:
     return list(range(first - 1, last + 2))
 
 
-def run_discovery(ctx: Context, cache: RawCache, client: Client) -> tuple[int, list[str]]:
-    """Append new candidates to the law list. Returns (how many, problems)."""
+def run_discovery(
+    ctx: Context, cache: RawCache, client: Client, today: date | None = None
+) -> tuple[int, list[str]]:
+    """Append new candidates to the law list. Returns (how many, problems).
+
+    The search runs one year past the window, so a run soon after the window's last year asks
+    for a volume with no laws yet. That year is skipped with a note, not a problem: a year after
+    today's is never asked for, and today's year is skipped when the Legislature has no volume
+    for it yet (HTTP 400) or, offline, none was saved. Nothing is cached, so the next run asks
+    again. A 400 for an earlier year (a volume too old for the API) is still a problem."""
+    today = today or date.today()
     path = ctx.config_dir / "law_list.csv"
     _, law_list = schemas.read_csv(path)
     records, problems = {}, []
     for acts_year in discover_years(ctx.settings["scope"]):
+        if acts_year > today.year:
+            print(f"  discovery, {acts_year}: skipped, the year hasn't started")
+            continue
         try:
             records[acts_year] = year_records(
                 cache, client, ctx.settings["sources"]["api_base"], acts_year
             )
         except (FetchError, ValueError) as e:
+            no_volume_yet = isinstance(e, FetchError) and (e.status == 400 or client.offline)
+            if acts_year == today.year and no_volume_yet:
+                print(f"  discovery, {acts_year}: skipped, no laws published yet")
+                continue
             problems.append(f"discovery, {acts_year}: {e}")
-    new = discover(records, law_list, ctx.settings["scope"], date.today())
+    new = discover(records, law_list, ctx.settings["scope"], today)
 
     # Amendment targets (§6 stage 1), from read_amendments' output of an earlier run
     amendments_path = ctx.interim_dir / "amendments_raw.csv"
@@ -497,7 +513,7 @@ def run_discovery(ctx: Context, cache: RawCache, client: Client) -> tuple[int, l
             except (FetchError, ValueError) as e:
                 problems.append(f"amendment targets, {acts_year}: {e}")
         target_rows, target_problems = discover_targets(
-            targets, records, ctx.settings["scope"], date.today()
+            targets, records, ctx.settings["scope"], today
         )
         new += target_rows
         problems += target_problems

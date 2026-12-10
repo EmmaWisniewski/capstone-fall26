@@ -7,11 +7,11 @@ from ma_approps.context import Context
 
 
 @pytest.fixture(scope="module")
-def capital(tmp_path_factory, request):
+def capital(tmp_path_factory, request, practice_root):
     root = request.config.rootpath
     out = tmp_path_factory.mktemp("capital")
     ctx = Context(
-        root=root,
+        root=practice_root,
         raw_dir=root / "tests" / "samples",
         interim_dir=out / "interim",
         output_dir=out / "output",

@@ -80,10 +80,11 @@ def test_aggregate_keeps_accounts_cthru_only_estimates():
     assert (row["retained_revenue_estimate"], row["retained_revenue_ceiling"]) == ("45", "0")
 
 
-def test_fiscal_years_come_from_the_law_list(root):
-    # FY2021 (in-scope supplementals) through FY2026 (2025 ch. 9). The reference-only FY2020 budget
-    # and the excluded FY2027 one don't add years.
-    assert cthru.fiscal_years(Context(root=root)) == [2021, 2022, 2023, 2024, 2025, 2026]
+def test_fiscal_years_come_from_the_law_list(practice_root):
+    # The 2021–2025 law list: FY2021 (in-scope supplementals) through FY2026 (2025 ch. 9). The
+    # reference-only FY2020 budget and the excluded FY2027 one don't add years.
+    ctx = Context(root=practice_root)
+    assert cthru.fiscal_years(ctx) == [2021, 2022, 2023, 2024, 2025, 2026]
 
 
 def test_fiscal_years_setting_overrides_the_law_list(root):

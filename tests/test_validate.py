@@ -10,9 +10,8 @@ def test_validate_passes_on_repo(root, tmp_path):
     assert (tmp_path / "reports" / "validation" / "schema_problems.csv").exists()
 
 
-def test_validate_catches_law_list_role_outside_window(root, tmp_path):
-    for d in ("config", "review"):
-        shutil.copytree(root / d, tmp_path / d)
+def test_validate_catches_law_list_role_outside_window(practice_root, tmp_path):
+    shutil.copytree(practice_root, tmp_path, dirs_exist_ok=True)
     path = tmp_path / "config" / "law_list.csv"
     old, new = "2026-55,2026,55,2026-04-06", "2026-55,2026,55,2025-04-06"
     text = path.read_text("utf-8").replace(old, new)
@@ -20,6 +19,22 @@ def test_validate_catches_law_list_role_outside_window(root, tmp_path):
     ctx = Context(root=tmp_path)
     problems = [p for _, p in validate.check_schemas(ctx)]
     assert any(p.column == "role" and "reference_only" in p.message for p in problems)
+
+
+def test_excluded_laws_inside_window_are_listed():
+    # A law left out only because it came after the window stays excluded when the window grows
+    # (the laws stage never offers a listed law again), so validate lists it for a person.
+    rows = [
+        {"law_key": "2025-9", "approved_date": "2025-07-04", "role": "in_scope"},
+        {"law_key": "2022-24", "approved_date": "2022-02-16", "role": "excluded"},
+        {"law_key": "2026-137", "approved_date": "2026-07-09", "role": "excluded"},
+        {"law_key": "2020-101", "approved_date": "2020-06-26", "role": "excluded"},
+        {"law_key": "2026-55", "approved_date": "", "role": "excluded"},  # the schema check's job
+    ]
+    scope = {"approved_from": "2021-01-01", "approved_to": "2025-12-31"}
+    assert validate.excluded_in_window(rows, scope) == ["2022-24"]
+    wider = {**scope, "approved_to": "2026-12-31"}
+    assert validate.excluded_in_window(rows, wider) == ["2022-24", "2026-137"]
 
 
 def test_validate_catches_bad_funding_actions_record_id(root, tmp_path):
