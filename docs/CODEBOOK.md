@@ -7,7 +7,7 @@ decided by the Fall 2026 Capstone group’s community partner (a representative 
 Auditor) or the student group, the decision is recorded in the Decision Log
 ([`DESIGN.md`](DESIGN.md) §20); this codebook records the rule, not the history.
 
-*Draft of 27 Nov 2026. Examples are from the run of 27 Nov 2026 (CTHRU download of 13 Nov 2026).*
+*Final version, 10 Dec 2026. The published files, and the examples here, come from the run of 10 Dec 2026 (CTHRU download of 10 Dec 2026).*
 
 **Contents**
 1. [Primary files](#1-primary-files)
