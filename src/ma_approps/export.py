@@ -695,10 +695,130 @@ def write_summary(ctx: Context, main_path: Path, capital_path: Path) -> Path:
     return path
 
 
+# -- the extended file (§7.13, decided 2026-12-09) -----------------------------------------------
+
+# Excel cuts a cell off at 32,767 characters; 13 rows' full text is longer (long amending sections)
+EXCEL_TEXT_LIMIT = 32_000
+TEXT_CUT = " [text cut: the full section is at the Source URL]"
+# Amount kinds shown in plain words (Emma, 2026-12-09); the program's own values stay as they are
+AMOUNT_KIND_WORDS = {"delta": "change"}
+
+
+def _excel_safe(text: str) -> str:
+    return text if len(text) <= EXCEL_TEXT_LIMIT else text[:EXCEL_TEXT_LIMIT] + TEXT_CUT
+
+
+def _funds_and_shares(splits: list[Mapping[str, str]]) -> str:
+    """``General Fund 80.49%; Education and Transportation Fund 19.41%`` (a fund with no share,
+    when CTHRU names several funds and the law prints no split, is listed without one)."""
+    parts = []
+    for s in splits:
+        share = str(s.get("share") or "").strip()
+        name = s["fund_name"]
+        parts.append(f"{name} {round(float(share) * 100, 2):g}%" if share else name)
+    return "; ".join(parts)
+
+
+def extended_columns(row: Mapping[str, Any], splits: list[Mapping[str, str]]) -> dict[str, Any]:
+    """The program's own columns for one funding-action row, under the extended file's names."""
+    target = str(row.get("target_law_key") or "")
+    return {
+        "Law key": row["law_key"],
+        "Law amended": target if target != row["law_key"] else "",
+        "Fiscal-year rule": row["fy_rule"],
+        "Money available through": _us_date(str(row.get("available_through") or "")),
+        "Section type": row["section_type"],
+        "Amount kind": AMOUNT_KIND_WORDS.get(row["amount_kind"], row["amount_kind"]),
+        "Amount source": row["amount_source"],
+        "Amount printed in the law ($)": _money(row.get("amount_printed", "")),
+        "Primary fund": row.get("fund_primary", ""),
+        "Funds and shares": _funds_and_shares(splits),
+        "Federal share": row.get("federal_share", ""),
+        "Flags": row.get("flags", ""),
+        "Agency heading as printed": row.get("agency_header_raw", ""),
+        "Full item text": _excel_safe(str(row.get("item_text") or "")),
+        "Paragraph in the law": row.get("source_para_start", ""),
+    }
+
+
+def extended_rows(
+    main: list[Mapping[str, Any]],
+    capital: list[Mapping[str, Any]],
+    actions: list[Mapping[str, Any]],
+    splits: list[Mapping[str, str]],
+    labels: list[Mapping[str, str]],
+    law_list: list[Mapping[str, str]],
+    settings: Mapping[str, Any],
+    notes: Mapping[str, str] | None = None,
+) -> list[dict[str, Any]]:
+    """The extended file (§7.13): every row of the main and capital files as written (corrections
+    applied), plus the wording-only changes to bond items inside the window, which are in neither
+    (Decision Log, 2026-11-11), each with the capital file's columns (blank for operating rows) and
+    the program's own columns. Sorted by Record ID."""
+    by_id = {str(r["record_id"]): r for r in actions}
+    by_record: dict[str, list[Mapping[str, str]]] = {}
+    for s in splits:
+        by_record.setdefault(s["record_id"], []).append(s)
+    blank = dict.fromkeys(schemas.CAPITAL_EXPORT_COLUMNS, "")
+
+    def row_for(where: str, cells: Mapping[str, Any]) -> dict[str, Any]:
+        rid = str(cells["Record ID"])
+        return {
+            "In file": where,
+            **blank,
+            **{c: cells[c] for c in schemas.CAPITAL_EXPORT_COLUMNS if c in cells},
+            **extended_columns(by_id[rid], by_record.get(rid, [])),
+        }
+
+    out = [row_for("Main", r) for r in main] + [row_for("Capital", r) for r in capital]
+    scope = settings["scope"]
+    first = date.fromisoformat(scope["approved_from"])
+    last = date.fromisoformat(scope["approved_to"])
+    laws = {r["law_key"]: r for r in law_list}
+    by_label = {r["record_id"]: r for r in labels}
+    for r in actions:
+        if r["funding_action"] == "PURP" and r.get("section_type") == "capital":
+            if first <= date.fromisoformat(str(r["event_date"])) <= last:
+                cells = main_columns(
+                    r, laws[r["law_key"]], by_label.get(r["record_id"]),
+                    (notes or {}).get(r["law_key"], ""),
+                )
+                out.append(row_for("Extended only", cells))
+    return sorted(out, key=lambda r: str(r["Record ID"]))
+
+
+def write_extended_file(
+    ctx: Context, main_path: Path, capital_path: Path, notes: Mapping[str, str] | None = None
+) -> Path:
+    """Write ``ma_appropriations_extended_cy….csv`` next to the main file; returns its path."""
+    rows = extended_rows(
+        _read(main_path),
+        _read(capital_path),
+        _read(ctx.interim_dir / "funding_actions.csv"),
+        _read(ctx.interim_dir / "fund_splits.csv"),
+        _read(ctx.interim_dir / "labels.csv"),
+        _read(ctx.config_dir / "law_list.csv"),
+        ctx.settings,
+        law_notes(ctx) if notes is None else notes,
+    )
+    path = ctx.output_dir / output_name("ma_appropriations_extended", ctx.settings)
+    with open(path, "w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=schemas.EXTENDED_EXPORT_COLUMNS, lineterminator="\n")
+        w.writeheader()
+        w.writerows(rows)
+    counts = Counter(r["In file"] for r in rows)
+    print(
+        f"  extended file: {len(rows)} rows ({counts['Main']} main, {counts['Capital']} capital, "
+        f"{counts['Extended only']} only here: wording changes to bond items): {path.name}"
+    )
+    return path
+
+
 def run(ctx: Context) -> int:
     notes = law_notes(ctx)
     main_path = write_main_file(ctx, notes)
     capital_path = write_capital_file(ctx, notes)
     write_summary(ctx, main_path, capital_path)
+    write_extended_file(ctx, main_path, capital_path, notes)
     write_review_queue(ctx, main_path, capital_path)
     return 0

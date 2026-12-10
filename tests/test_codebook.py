@@ -12,7 +12,12 @@ from ma_approps import schemas
 
 CODEBOOK = Path(__file__).resolve().parents[1] / "docs" / "CODEBOOK.md"
 COLUMNS = sorted(
-    {*schemas.EXPORT_COLUMNS, *schemas.CAPITAL_EXPORT_COLUMNS, *schemas.SUMMARY_COLUMNS}
+    {
+        *schemas.EXPORT_COLUMNS,
+        *schemas.CAPITAL_EXPORT_COLUMNS,
+        *schemas.SUMMARY_COLUMNS,
+        *schemas.EXTENDED_EXPORT_COLUMNS,
+    }
 )
 
 

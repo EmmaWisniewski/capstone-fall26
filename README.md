@@ -8,7 +8,7 @@ A line-item dataset of every Massachusetts state appropriation in laws approved
 - **Finished and handed over.** A Northeastern University Master of Public Policy capstone group
   built this dataset and program in fall 2026 for the Massachusetts Office of the State Auditor
   (OSA), which now owns the project. The students don't maintain it.
-- **The dataset:** the published files (main, capital and summary spreadsheets, plus the reports
+- **The dataset:** the published files (main, capital, summary and extended spreadsheets, plus the reports
   from the run that made them) are on this repository's GitHub **Releases** page. The release notes
   name the version of the program that made them.
 - **To re-run it for a new year:** follow [`docs/RUNBOOK.md`](docs/RUNBOOK.md). No programming or

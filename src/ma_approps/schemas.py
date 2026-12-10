@@ -529,6 +529,28 @@ CAPITAL_EXPORT_COLUMNS = (
     "Fund paying the bonds",
     "Spending authority through",
 )
+# §7.13 the extended file (decided 2026-12-09): every row of the main and capital files, plus the
+# wording-only changes to bond items, with every column of both files and the program's own columns
+# under plain names. Written by export.write_extended_file; described in docs/CODEBOOK.md §6.
+EXTENDED_IN_FILE = ("Main", "Capital", "Extended only")
+EXTENDED_EXTRA_COLUMNS = (
+    "Law key",
+    "Law amended",
+    "Fiscal-year rule",
+    "Money available through",
+    "Section type",
+    "Amount kind",
+    "Amount source",
+    "Amount printed in the law ($)",
+    "Primary fund",
+    "Funds and shares",
+    "Federal share",
+    "Flags",
+    "Agency heading as printed",
+    "Full item text",
+    "Paragraph in the law",
+)
+EXTENDED_EXPORT_COLUMNS = ("In file", *CAPITAL_EXPORT_COLUMNS, *EXTENDED_EXTRA_COLUMNS)
 
 
 def columns(table: str) -> list[str]:
