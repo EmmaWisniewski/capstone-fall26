@@ -78,7 +78,7 @@ Excel to read it is fine.
    `git clone` followed by the project's GitHub address, for example:
 
    ```
-   git clone https://github.com/EmmaWisniewski/capstone-fall26.git
+   git clone https://github.com/georgechichirau/capstone-fall26.git
    cd capstone-fall26
    ```
 
